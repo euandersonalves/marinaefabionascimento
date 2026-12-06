@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Página de vendas</title>
+
+  <!-- Fonte do site (Plus Jakarta Sans, vem do Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;800&display=swap" rel="stylesheet">
+
+  <!-- Todo o visual do site fica neste arquivo -->
+  <link rel="stylesheet" href="estilo.css">
+</head>
+
+<!--
+  COMO O SITE ESTÁ DIVIDIDO
+  - index.html = a estrutura (o que existe na tela)
+  - estilo.css = o visual (cores, tamanhos, animações)
+  - script.js  = o comportamento (vídeo, toques, botão)
+
+  Os textos, o link do botão e o vídeo são configurados
+  no começo do arquivo script.js (seção "CONFIGURAÇÕES").
+
+  PARA CRIAR UMA NOVA SEÇÃO:
+  1) copie um bloco <div> daqui de dentro da tela
+  2) dê um id e uma class novos, em português
+  3) crie o visual dele no estilo.css
+-->
+<body>
+
+  <!-- ======================== TELA ========================
+       Caixa que segura tudo. No celular ocupa a tela inteira.
+       No computador vira uma "janela" vertical com margem. -->
+  <div class="tela" id="tela">
+
+    <!-- ---------- VÍDEO (arquivo .mp4) ----------
+         A tag <video> é obrigatória para tocar vídeo.
+         O endereço do vídeo é colocado pelo script.js -->
+    <video class="video" id="videoPrincipal" playsinline></video>
+
+    <!-- ---------- VÍDEO DO YOUTUBE ----------
+         Fica vazia. O script.js só usa se você preencher o idYoutube -->
+    <div class="area-youtube" id="areaYoutube"></div>
+
+    <!-- ---------- AVISO "SEM VÍDEO" ----------
+         Só aparece se nenhum vídeo foi configurado no script.js -->
+    <div class="aviso-sem-video">
+      <div>Nenhum vídeo configurado.<br>Abra o script.js e preencha o videoMp4 ou o idYoutube.</div>
+    </div>
+
+    <!-- ---------- SOMBRA INFERIOR ----------
+         Degradê escuro por cima do vídeo, para o texto ficar legível -->
+    <div class="sombra-inferior" id="sombraInferior"></div>
+
+    <!-- ---------- RODAPÉ ----------
+         Parte de baixo da tela: textos, ponto e botão -->
+    <div class="rodape">
+
+      <!-- Bloco de texto: título, subtítulo e ponto.
+           Some quando o vídeo está tocando. -->
+      <div class="bloco-texto" id="blocoTexto">
+        <div class="titulo" id="titulo"></div>
+        <div class="subtitulo" id="subtitulo"></div>
+
+        <!-- O pontinho branco embaixo do texto (só enfeite) -->
+        <div class="indicador">
+          <div class="ponto"></div>
+        </div>
+      </div>
+
+      <!-- Área do botão de contato.
+           O texto e o link vêm do script.js -->
+      <div class="area-botao">
+        <!-- A tag <a> é um link. É ela que faz o botão abrir o endereço -->
+        <a class="botao-contato" id="botaoContato" href="#" target="_blank">
+
+          <!-- Bolinha verde com a seta.
+               ⚠ PARTE MAIS AVANÇADA: o <svg> é um desenho feito em código.
+               Você não precisa mexer nele. -->
+          <div class="icone-seta">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </div>
+
+          <!-- Texto do botão (vem do script.js) -->
+          <div id="textoBotao"></div>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- ---------- BOTÃO DE PLAY ----------
+         Círculo transparente no meio do vídeo (some quando o vídeo toca).
+         O triângulo dentro é outro <svg> (desenho), não precisa mexer. -->
+    <div class="botao-play" id="botaoPlay">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>
+      </svg>
+    </div>
+
+    <!-- ---------- AVISO DE PULO (+6s / -6s) ----------
+         Aparece no ponto tocado quando se dá dois toques rápidos -->
+    <div class="aviso-pulo" id="avisoPulo"></div>
+
+    <!-- ---------- BARRA DE PROGRESSO ----------
+         Linha fina embaixo de tudo. Dá para clicar e arrastar. -->
+    <div class="barra-progresso" id="barraProgresso">
+      <!-- Linha de fundo (cinza transparente) -->
+      <div class="trilho" id="trilho">
+        <!-- Parte já assistida (branca) -->
+        <div class="preenchimento" id="preenchimento"></div>
+        <!-- Bolinha que aparece quando você arrasta -->
+        <div class="bolinha" id="bolinha"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Comportamento do site (precisa ficar por último) -->
+  <script src="script.js"></script>
+</body>
+</html>

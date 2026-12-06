@@ -1,0 +1,474 @@
+/* =============================================================
+   estilo.css  -  o visual da página de vendas
+   Seções:
+   1. Base (fundo da página)
+   2. Tela
+   3. Vídeo
+   4. Sombra inferior
+   5. Rodapé (texto, ponto e botão)
+   6. Botão de play
+   7. Aviso de pulo e onda do toque
+   8. Barra de progresso
+   9. Estados (escondido, arrastando, modos do vídeo)
+   ============================================================= */
+
+
+/* =============================================================
+   1. BASE - fundo da página e fonte
+   ============================================================= */
+* {
+  box-sizing: border-box; /* o tamanho já inclui borda e espaçamento */
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0b0807;
+}
+
+/* ⚠ PARTE MAIS AVANÇADA: @property
+   Isso permite o fundo trocar de cor suavemente quando o vídeo muda.
+   O script.js muda os valores --matiz e --saturacao. Não precisa mexer. */
+@property --matiz {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 21;
+}
+@property --saturacao {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 39;
+}
+
+body {
+  --matiz: 21;      /* cor do fundo (21 = laranja/marrom) */
+  --saturacao: 39;  /* força da cor do fundo */
+  transition: --matiz 1.8s ease, --saturacao 1.8s ease;
+
+  /* Brilho suave: mais claro no centro, escuro nas bordas */
+  background: radial-gradient(
+    ellipse at 50% 28%,
+    hsl(var(--matiz) calc(var(--saturacao) * 1%) 12%) 0%,
+    hsl(var(--matiz) calc(var(--saturacao) * 0.9%) 6.5%) 55%,
+    hsl(var(--matiz) calc(var(--saturacao) * 0.8%) 3.5%) 100%
+  );
+
+  /* Centraliza a tela no meio da janela */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: #fff;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+
+/* =============================================================
+   2. TELA - a caixa que segura tudo
+   ============================================================= */
+.tela {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 100dvh;       /* altura da tela do celular */
+  overflow: hidden;     /* corta o que passar da caixa */
+
+  /* Cor que aparece enquanto o vídeo não carrega */
+  background: linear-gradient(180deg, #e08a35 0%, #b5611f 55%, #6e3512 100%);
+
+  /* Evita zoom com duplo toque e o brilho cinza ao tocar (celular) */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* No computador (tela larga): vídeo grande, com margem e bordas redondas.
+   ⚠ PARTE MAIS AVANÇADA: a conta da largura mantém o formato 9:16 */
+@media (min-width: 520px) {
+  .tela {
+    height: calc(100dvh - 48px);
+    width: min(calc((100dvh - 48px) * 9 / 16), calc(100vw - 48px));
+    max-width: none;
+    border-radius: 32px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  }
+}
+
+
+/* =============================================================
+   3. VÍDEO
+   ============================================================= */
+/* O vídeo ocupa a tela toda, como uma foto de fundo */
+.video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* preenche a tela sem esticar */
+  background: #000;
+}
+
+/* Caixa do vídeo do YouTube (mesmo tamanho do vídeo normal).
+   Fica escondida (display: none) porque, se ficasse visível, ela
+   cobriria o vídeo e bloquearia os toques. Só aparece no modo YouTube. */
+.area-youtube {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.area-youtube iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+/* Mensagem que aparece se nenhum vídeo foi configurado */
+.aviso-sem-video {
+  display: none; /* escondido normalmente */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 48%;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: #fff3ea;
+}
+
+
+/* =============================================================
+   4. SOMBRA INFERIOR - degradê escuro embaixo
+   ============================================================= */
+.sombra-inferior {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62%;
+  pointer-events: none; /* o toque passa direto para o vídeo */
+  background: linear-gradient(
+    180deg,
+    rgba(10, 6, 4, 0) 0%,
+    rgba(10, 6, 4, 0.78) 42%,
+    rgba(10, 6, 4, 0.97) 100%
+  );
+  transition: opacity 0.5s ease;
+}
+
+
+/* =============================================================
+   5. RODAPÉ - título, subtítulo, ponto e botão
+   ============================================================= */
+.rodape {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 22px calc(34px + env(safe-area-inset-bottom, 0px)); /* espaço para a barra de progresso */
+  text-align: center;
+  pointer-events: none; /* só o botão recebe clique (veja .botao-contato) */
+}
+
+/* Bloco com título, subtítulo e ponto */
+.bloco-texto {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.titulo {
+  margin: 0 0 10px 0;
+  font-size: clamp(1.45rem, 7vw, 1.95rem); /* cresce/diminui conforme a tela */
+  line-height: 1.18;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.subtitulo {
+  margin: 0 auto;
+  max-width: 330px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: #b4aba5; /* cinza claro */
+}
+
+/* Pontinho branco embaixo do texto */
+.indicador {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0 14px 0;
+}
+.ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: #fff;
+}
+
+/* Espaço reservado para o botão (evita a tela "pular" quando ele aparece) */
+.area-botao {
+  min-height: 56px;
+}
+
+/* Botão de contato: pílula escura (começa invisível) */
+.botao-contato {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 56px;
+  padding: 0 20px 0 56px; /* o espaço da esquerda é para a bolinha */
+  border-radius: 999px;
+  background: rgba(30, 26, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease, background 0.2s;
+}
+
+/* Botão liberado: aparece e passa a receber cliques */
+.botao-contato.liberado {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.botao-contato:hover {
+  background: #2b2624;
+}
+
+/* Bolinha verde com a seta */
+.icone-seta {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  margin-top: -20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #22c55e; /* verde */
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* =============================================================
+   6. BOTÃO DE PLAY - círculo transparente no meio do vídeo
+   ============================================================= */
+.botao-play {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px; /* centraliza o círculo */
+  padding-left: 3px;       /* ajuste visual do triângulo */
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.14); /* branco bem transparente */
+  backdrop-filter: blur(8px);            /* leve desfoque atrás */
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.25s, background 0.2s;
+}
+.botao-play:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+/* Quando o vídeo está tocando o play some */
+.botao-play.sumido {
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+/* =============================================================
+   7. AVISO DE PULO e ONDA DO TOQUE (duplo toque +6s / -6s)
+   ============================================================= */
+/* Etiqueta "+6s" que aparece no ponto tocado */
+.aviso-pulo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  pointer-events: none;
+
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.94);
+  transition: opacity 0.45s ease, transform 0.45s ease; /* some devagar */
+}
+/* Visível: aparece rápido */
+.aviso-pulo.visivel {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* Círculo que se abre no ponto tocado (criado pelo script.js) */
+.onda-toque {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  margin: -65px 0 0 -65px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+  animation: abrir-onda 0.6s ease-out forwards;
+}
+@keyframes abrir-onda {
+  from { transform: scale(0.35); opacity: 0.9; }
+  to   { transform: scale(1.5);  opacity: 0; }
+}
+
+
+/* =============================================================
+   8. BARRA DE PROGRESSO - linha fina embaixo de tudo
+   ============================================================= */
+/* Área clicável (maior que a linha, para ser fácil de tocar) */
+.barra-progresso {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: env(safe-area-inset-bottom, 0px);
+  height: 26px;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 9px;
+  cursor: pointer;
+  touch-action: none; /* deixa arrastar sem rolar a página */
+  transition: opacity 0.5s ease;
+}
+
+/* Linha de fundo */
+.trilho {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.25);
+  transition: height 0.2s ease;
+}
+
+/* Parte já assistida */
+.preenchimento {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-radius: 99px;
+  background: #fff;
+  transition: width 0.3s linear;
+}
+
+/* Bolinha (só aparece enquanto arrasta) */
+.bolinha {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+/* Passou o mouse: engrossa um pouco */
+.barra-progresso:hover .trilho {
+  height: 5px;
+}
+/* Clicou/arrastando: engrossa mais e mostra a bolinha */
+.barra-progresso.ativa .trilho {
+  height: 8px;
+}
+.barra-progresso.ativa .preenchimento {
+  transition: none; /* acompanha o dedo sem atraso */
+}
+.barra-progresso.ativa .bolinha {
+  opacity: 1;
+  transform: scale(1);
+}
+
+
+/* =============================================================
+   9. ESTADOS - classes que o script.js liga e desliga
+   ============================================================= */
+
+/* ESCONDIDO: o vídeo está tocando "limpo", sem textos */
+.escondido {
+  opacity: 0;
+}
+.bloco-texto.escondido {
+  transform: translateY(12px);
+}
+.botao-contato.escondido {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+.barra-progresso.escondido {
+  pointer-events: none; /* escondida, não recebe toque */
+}
+
+/* ARRASTANDO A BARRA: textos somem para você ver o vídeo andando */
+.tela.arrastando-barra .bloco-texto,
+.tela.arrastando-barra .sombra-inferior,
+.tela.arrastando-barra .botao-contato,
+.tela.arrastando-barra .botao-play {
+  opacity: 0;
+  pointer-events: none;
+}
+.tela.arrastando-barra .barra-progresso {
+  opacity: 1; /* a barra continua visível */
+}
+
+/* MODO YOUTUBE: o YouTube tem os próprios controles */
+.tela.modo-youtube .area-youtube {
+  display: block; /* aqui a caixa do YouTube aparece */
+}
+.tela.modo-youtube .video,
+.tela.modo-youtube .botao-play,
+.tela.modo-youtube .barra-progresso {
+  display: none;
+}
+
+/* MODO SEM VÍDEO: mostra a mensagem de aviso */
+.tela.sem-video .video,
+.tela.sem-video .botao-play,
+.tela.sem-video .barra-progresso {
+  display: none;
+}
+.tela.sem-video .aviso-sem-video {
+  display: flex;
+}
